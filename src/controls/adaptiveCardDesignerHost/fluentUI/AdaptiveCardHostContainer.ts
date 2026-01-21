@@ -15,10 +15,13 @@ export enum AdaptiveCardHostContainerType {
 }
 
 export class AdaptiveCardHostContainer extends HostContainer {
+    getCurrentStyleSheet(): string {
+        throw new Error("Method not implemented.");
+    }
     private type: AdaptiveCardHostContainerType;
 
     public constructor(name: string, type: AdaptiveCardHostContainerType) {
-        super(name, "");
+        super(name);
         this.type = type;
 
         registerFluentUIElements(this.elementsRegistry);

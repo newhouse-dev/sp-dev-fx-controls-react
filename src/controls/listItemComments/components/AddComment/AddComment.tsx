@@ -105,7 +105,7 @@ export const AddComment: React.FunctionComponent<IAddCommentProps> = (props: IAd
           value={commentText}
           onChange={_onChange}
           placeholder="@mention or comment"
-          style={_reactMentionStyles}
+          // style={_reactMentionStyles}
           suggestionsPortalHost={sugestionsContainer.current}
         >
           <Mention
