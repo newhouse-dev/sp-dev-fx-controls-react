@@ -4,6 +4,7 @@
   "version": "3.9.0",
   "scripts": {
     "build": "gulp build",
+    "repack": "gulp build && npm pack && mv pnp-spfx-controls-react-3.9.0.tgz ../webparts/pnp-spfx-controls-react-3.9.0.tgz",
     "clean": "gulp clean",
     "test": "gulp test",
     "test:unit": "npx jest --silent --maxWorkers=4",

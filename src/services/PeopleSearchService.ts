@@ -66,7 +66,7 @@ export default class SPPeopleSearchService {
     }
   }
 
-  /**
+/**
    * Search person by its email or login name
    */
   public async searchPersonByEmailOrLogin(email: string, principalTypes: PrincipalType[], siteUrl: string = null, groupId: number | string | (string|number)[] = null, ensureUser: boolean = false, allowUnvalidated: boolean = false): Promise<IPeoplePickerUserItem> {
@@ -75,22 +75,41 @@ export default class SPPeopleSearchService {
       const mockUsers = await this.searchPeopleFromMock(email);
       return (mockUsers && mockUsers.length > 0) ? mockUsers[0] : null;
     } else {
-      // If groupId is array, load data from all groups
+      let userResults: IPeoplePickerUserItem[] = [];
+
+      // Logic for handling Group ID(s)
       if (Array.isArray(groupId)) {
-        let userResults: IPeoplePickerUserItem[] = [];
         for (const id of groupId) {
-          let tmpResults = await this.searchTenant(siteUrl, email, 1, principalTypes, ensureUser, allowUnvalidated, id);
+          let tmpResults = await this.searchTenant(siteUrl, email, 3, principalTypes, ensureUser, allowUnvalidated, id);
           userResults = userResults.concat(tmpResults);
         }
 
         // Remove duplicate results in case user is present in multiple groups
         let logins = userResults.map(u => u.loginName);
-        let filteredUserResults = userResults.filter(({loginName}, index) => !logins.includes(loginName, index + 1));
-        return (filteredUserResults && filteredUserResults.length > 0) ? filteredUserResults[0] : null;
+        userResults = userResults.filter(({loginName}, index) => !logins.includes(loginName, index + 1));
       } else {
-        const userResults = await this.searchTenant(siteUrl, email, 1, principalTypes, ensureUser, allowUnvalidated, groupId);
-        return (userResults && userResults.length > 0) ? userResults[0] : null;
+        userResults = await this.searchTenant(siteUrl, email, 3, principalTypes, ensureUser, allowUnvalidated, groupId);
       }
+
+      // Apply the Exact Match Logic
+      let result: IPeoplePickerUserItem = null;
+      if (userResults && userResults.length > 0) {
+        const user = userResults.find((v) =>
+          v &&
+          // Check for exact match on LoginName OR Display Name (text)
+          ((typeof v.loginName === 'string' && v.loginName.trim().toLowerCase() === email.trim().toLowerCase()) ||
+           (typeof v.text === 'string' && v.text.trim().toLowerCase() === email.trim().toLowerCase()))
+        );
+        console.log('pss matched user', user);
+
+        if (user) {
+          result = user;
+        }
+      }
+
+      console.log('pss return result', result)
+
+      return result;
     }
   }
 
