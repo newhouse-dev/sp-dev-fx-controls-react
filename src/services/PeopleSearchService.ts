@@ -69,7 +69,7 @@ export default class SPPeopleSearchService {
 /**
    * Search person by its email or login name
    */
-  public async searchPersonByEmailOrLogin(email: string, principalTypes: PrincipalType[], siteUrl: string = null, groupId: number | string | (string|number)[] = null, ensureUser: boolean = false, allowUnvalidated: boolean = false): Promise<IPeoplePickerUserItem> {
+  public async searchPersonByEmailOrLogin(email: string, principalTypes: PrincipalType[], siteUrl: string = null, groupId: number | string | (string|number)[] = null, ensureUser: boolean = false, allowUnvalidated: boolean = false, maximumSuggestions: number = 3): Promise<IPeoplePickerUserItem> {
     if (Environment.type === EnvironmentType.Local) {
       // If the running environment is local, load the data from the mock
       const mockUsers = await this.searchPeopleFromMock(email);
@@ -80,7 +80,7 @@ export default class SPPeopleSearchService {
       // Logic for handling Group ID(s)
       if (Array.isArray(groupId)) {
         for (const id of groupId) {
-          let tmpResults = await this.searchTenant(siteUrl, email, 3, principalTypes, ensureUser, allowUnvalidated, id);
+          let tmpResults = await this.searchTenant(siteUrl, email, maximumSuggestions, principalTypes, ensureUser, allowUnvalidated, id);
           userResults = userResults.concat(tmpResults);
         }
 
@@ -88,7 +88,7 @@ export default class SPPeopleSearchService {
         let logins = userResults.map(u => u.loginName);
         userResults = userResults.filter(({loginName}, index) => !logins.includes(loginName, index + 1));
       } else {
-        userResults = await this.searchTenant(siteUrl, email, 3, principalTypes, ensureUser, allowUnvalidated, groupId);
+        userResults = await this.searchTenant(siteUrl, email, maximumSuggestions, principalTypes, ensureUser, allowUnvalidated, groupId);
       }
 
       // Apply the Exact Match Logic
